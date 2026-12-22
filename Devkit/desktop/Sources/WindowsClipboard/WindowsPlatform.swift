@@ -4,12 +4,16 @@ import Foundation
 import IsolatedProcess
 #endif
 import PlatformServices
+#if os(Windows)
+import PlatformWindows
+#endif
 
 public final class WindowsPlatform: PlatformServicing {
     private let base: PlatformServicing
     public let pasteboard: PlatformPasteboard
     public let screens: PlatformScreens
     public let workspace: PlatformWorkspace
+    public let passkeys: PlatformPasskeys
     public var accessibility: PlatformAccessibility { base.accessibility }
     public var cursor: PlatformCursor { base.cursor }
     public var haptics: PlatformHaptics { base.haptics }
@@ -28,16 +32,17 @@ public final class WindowsPlatform: PlatformServicing {
     public var compositor: PlatformCompositor { base.compositor }
     public var geocoder: PlatformGeocoder { base.geocoder }
     public var biometricsAvailable: Bool { base.biometricsAvailable }
-    public var passkeys: PlatformPasskeys { base.passkeys }
 
     init(_ owner: ClipboardOwner) {
         base = Platform.current
         pasteboard = WindowsPasteboard(Clipboard(owner))
         workspace = WindowsWorkspace(base: base.workspace)
         #if os(Windows)
-        screens = WindowsScreens()
+        screens = WindowsClipboard.WindowsScreens()
+        passkeys = WindowsPasskeys(host: NativePasskeys())
         #else
         screens = base.screens
+        passkeys = base.passkeys
         #endif
     }
 

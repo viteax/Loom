@@ -115,6 +115,12 @@ Run `swift test` here with the desktop GPUI library on the library search path. 
 
 LoomDesktop installs the sandboxed process backend of the PlatformIsolation package, which must be next to PlatformServices, as `Platform.current.isolatedService`. It starts `<helper>.exe` from the program's folder in an AppContainer without capabilities. The container must be able to read that folder. Program Files allows it, any other place needs `icacls <folder> /grant *S-1-15-2-1:(OI)(CI)(RX)`. A helper that is missing, unreadable or can't be confined answers `.unavailable`, and nothing is parsed in the program instead. No parser helper is built for Windows yet.
 
+## Windows passkeys
+
+LoomDesktop installs the Windows passkey dialog as `Platform.current.passkeys`. `WindowsPasskeys` builds the client data, and the Rust host calls `webauthn.dll` on its own thread. The library is loaded from System32 at run time, so Windows versions without it only lose passkeys. `windowNumber` of the anchor window must be its HWND. Cancelling a request closes the dialog. Windows needs a few seconds for that.
+
+`cargo test` in `Devkit/gpui/windows_shell` checks the call without a dialog. `LOOM_PASSKEY_SMOKE=1` also opens the real dialog over the foreground window for two seconds and cancels it.
+
 ## Windows displays
 
 LoomDesktop also installs the Windows monitors as `Platform.current.screens`. The Rust host lists them in physical pixels with their work area, DPI and refresh rate, and `WindowsDisplayLayout` maps them to logical screens. `main` is the screen under the foreground window, or the primary one without such a window. The process must be DPI aware for physical values, which the LoomDesktop manifest declares.

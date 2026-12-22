@@ -14,6 +14,8 @@ mod monitors;
 mod pinch;
 #[cfg(target_os = "linux")]
 mod notifications;
+#[cfg(target_os = "windows")]
+mod passkeys;
 #[cfg(target_os = "linux")]
 mod portal;
 mod scroll;

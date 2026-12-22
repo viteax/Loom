@@ -102,6 +102,10 @@ typedef struct {
     bool primary, active;
 } LoomDisplay;
 bool loom_workspace_reveal(const char *_Nonnull folder, const char *_Nonnull paths);
+uint32_t loom_passkey_version(void);
+bool loom_passkey_assert(uint32_t id, uint64_t window, const char *_Nonnull relying_party, const char *_Nonnull client_data, uint32_t user_verification, uint32_t timeout,
+                         void (*_Nonnull reply)(uint32_t id, int32_t status, const char *_Nonnull fields));
+void loom_passkey_cancel(uint32_t id);
 void loom_displays_observe(void (*_Nonnull changed)(void));
 void loom_displays_list(void (*_Nonnull display)(const char *_Nonnull path, LoomDisplay display));
 size_t loom_clipboard_size(uint32_t kind);
