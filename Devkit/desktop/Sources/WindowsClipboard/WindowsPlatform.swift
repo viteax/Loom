@@ -14,6 +14,7 @@ public final class WindowsPlatform: PlatformServicing {
     public let screens: PlatformScreens
     public let workspace: PlatformWorkspace
     public let passkeys: PlatformPasskeys
+    public let userVerification: PlatformUserVerification
     public var accessibility: PlatformAccessibility { base.accessibility }
     public var cursor: PlatformCursor { base.cursor }
     public var haptics: PlatformHaptics { base.haptics }
@@ -27,7 +28,6 @@ public final class WindowsPlatform: PlatformServicing {
     public var mapSnapshots: PlatformMapSnapshots { base.mapSnapshots }
     public var mediaControls: PlatformMediaControls { base.mediaControls }
     public var location: PlatformLocation { base.location }
-    public var userVerification: PlatformUserVerification { base.userVerification }
     public var fonts: PlatformFonts { base.fonts }
     public var compositor: PlatformCompositor { base.compositor }
     public var geocoder: PlatformGeocoder { base.geocoder }
@@ -40,9 +40,11 @@ public final class WindowsPlatform: PlatformServicing {
         #if os(Windows)
         screens = WindowsClipboard.WindowsScreens()
         passkeys = WindowsPasskeys(host: NativePasskeys())
+        userVerification = WindowsUserVerification(host: NativeHello())
         #else
         screens = base.screens
         passkeys = base.passkeys
+        userVerification = base.userVerification
         #endif
     }
 

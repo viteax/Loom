@@ -1,5 +1,7 @@
 #![allow(unsafe_code)]
 
+pub mod hello;
+mod library;
 pub mod passkeys;
 
 use std::ffi::{c_void, OsStr};

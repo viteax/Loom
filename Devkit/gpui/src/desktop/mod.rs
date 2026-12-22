@@ -6,6 +6,8 @@ mod displays;
 mod drops;
 mod field;
 mod glide;
+#[cfg(target_os = "windows")]
+mod hello;
 #[cfg(feature = "capture")]
 mod lifecycle;
 mod media;

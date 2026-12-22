@@ -106,6 +106,9 @@ uint32_t loom_passkey_version(void);
 bool loom_passkey_assert(uint32_t id, uint64_t window, const char *_Nonnull relying_party, const char *_Nonnull client_data, uint32_t user_verification, uint32_t timeout,
                          void (*_Nonnull reply)(uint32_t id, int32_t status, const char *_Nonnull fields));
 void loom_passkey_cancel(uint32_t id);
+bool loom_hello_state(uint32_t id, void (*_Nonnull reply)(uint32_t id, int32_t availability, uint32_t present, uint32_t enrolled));
+bool loom_hello_verify(uint32_t id, const char *_Nonnull message, void (*_Nonnull reply)(uint32_t id, int32_t result));
+void loom_hello_cancel(uint32_t id);
 void loom_displays_observe(void (*_Nonnull changed)(void));
 void loom_displays_list(void (*_Nonnull display)(const char *_Nonnull path, LoomDisplay display));
 size_t loom_clipboard_size(uint32_t kind);

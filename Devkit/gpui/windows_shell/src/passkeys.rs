@@ -1,14 +1,13 @@
-use crate::wide;
+use crate::{library::Library, wide};
 use std::{
     collections::HashMap,
-    ffi::{c_char, c_void},
+    ffi::c_void,
     ptr::null,
     sync::{Mutex, MutexGuard, OnceLock, PoisonError},
     thread,
     time::Duration,
 };
 
-const SYSTEM32_ONLY: u32 = 0x800;
 const FIELD_LIMIT: u32 = 64 << 10;
 const RETRY: Duration = Duration::from_millis(100);
 const FAILED: i32 = 0x8000_4005_u32 as i32;
@@ -67,12 +66,6 @@ type CancelFn = unsafe extern "system" fn(*const Guid) -> i32;
 type AssertFn = unsafe extern "system" fn(*mut c_void, *const u16, *const ClientData, *const Options, *mut *mut RawAssertion) -> i32;
 type FreeFn = unsafe extern "system" fn(*mut RawAssertion);
 
-#[link(name = "kernel32")]
-unsafe extern "system" {
-    fn LoadLibraryExW(name: *const u16, file: *mut c_void, flags: u32) -> *mut c_void;
-    fn GetProcAddress(module: *mut c_void, name: *const c_char) -> *const c_void;
-}
-
 #[link(name = "user32")]
 unsafe extern "system" {
     fn IsWindow(window: *mut c_void) -> i32;
@@ -117,17 +110,13 @@ fn requests() -> MutexGuard<'static, Option<HashMap<u32, State>>> {
 fn api() -> Option<&'static Api> {
     static API: OnceLock<Option<Api>> = OnceLock::new();
     API.get_or_init(|| unsafe {
-        let module = LoadLibraryExW(wide("webauthn.dll").as_ptr(), std::ptr::null_mut(), SYSTEM32_ONLY);
-        if module.is_null() {
-            return None;
-        }
-        let find = |name: &std::ffi::CStr| Some(GetProcAddress(module, name.as_ptr())).filter(|address| !address.is_null());
+        let library = Library::open("webauthn.dll")?;
         Some(Api {
-            version: std::mem::transmute::<*const c_void, VersionFn>(find(c"WebAuthNGetApiVersionNumber")?),
-            cancellation: std::mem::transmute::<*const c_void, CancellationFn>(find(c"WebAuthNGetCancellationId")?),
-            cancel: std::mem::transmute::<*const c_void, CancelFn>(find(c"WebAuthNCancelCurrentOperation")?),
-            assert: std::mem::transmute::<*const c_void, AssertFn>(find(c"WebAuthNAuthenticatorGetAssertion")?),
-            free: std::mem::transmute::<*const c_void, FreeFn>(find(c"WebAuthNFreeAssertion")?),
+            version: std::mem::transmute::<*const c_void, VersionFn>(library.find(c"WebAuthNGetApiVersionNumber")?),
+            cancellation: std::mem::transmute::<*const c_void, CancellationFn>(library.find(c"WebAuthNGetCancellationId")?),
+            cancel: std::mem::transmute::<*const c_void, CancelFn>(library.find(c"WebAuthNCancelCurrentOperation")?),
+            assert: std::mem::transmute::<*const c_void, AssertFn>(library.find(c"WebAuthNAuthenticatorGetAssertion")?),
+            free: std::mem::transmute::<*const c_void, FreeFn>(library.find(c"WebAuthNFreeAssertion")?),
         })
     })
     .as_ref()

@@ -3044,6 +3044,10 @@ dependencies = [
 [[package]]
 name = "loom_win32_shell"
 version = "0.1.0"
+dependencies = [
+ "windows",
+ "windows-future",
+]
 
 [[package]]
 name = "lyon_geom"
